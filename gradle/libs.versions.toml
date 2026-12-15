@@ -1,0 +1,9 @@
+# Libraries only this plugin uses; everything else comes from the uxm catalog.
+
+[versions]
+jsch = "2.28.7"
+commons-net = "3.13.0"
+
+[libraries]
+jsch = { module = "com.github.mwiede:jsch", version.ref = "jsch" }
+commons-net = { module = "commons-net:commons-net", version.ref = "commons-net" }

@@ -1,0 +1,59 @@
+name: uxmBackup
+version: '${version}'
+main: com.uxplima.backup.bootstrap.BackupPlugin
+loader: com.uxplima.backup.bootstrap.BackupLoader
+api-version: '26.2'
+authors: ['UXPLIMA']
+description: 'Verifiable backups that run inside the server: worlds, files and databases.'
+website: 'https://www.uxplima.com'
+folia-supported: true
+
+dependencies:
+  server:
+    floodgate:
+      load: BEFORE
+      required: false
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+
+permissions:
+  uxmbackup.language:
+    description: 'Read this plugin in a language of your own.'
+    default: true
+  uxmbackup.*:
+    description: Everything an operator does with this plugin
+    default: op
+  uxmbackup.menu:
+    description: Open the backup window
+    default: op
+  uxmbackup.run:
+    description: Take a backup now
+    default: op
+  uxmbackup.list:
+    description: Read what backups there are
+    default: op
+  uxmbackup.status:
+    description: Read what the last backup did and when the next one is
+    default: op
+  uxmbackup.verify:
+    description: Check that a backup is whole and can be read
+    default: op
+  uxmbackup.restore:
+    description: Put a backup back, which overwrites what is there now
+    default: op
+  uxmbackup.prune:
+    description: Delete the backups a retention rule has aged out
+    default: op
+  uxmbackup.doctor:
+    description: Ask how this plugin is
+    default: op
+  uxmbackup.reload:
+    description: Read the configuration again
+    default: op
+  uxmbackup.player-language:
+    description: Set or clear the language another player reads
+    default: op
