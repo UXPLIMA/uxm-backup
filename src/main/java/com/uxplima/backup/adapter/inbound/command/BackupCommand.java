@@ -47,6 +47,7 @@ import com.uxplima.uxmlib.command.annotation.annotations.PlayerOnly;
 import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
 import com.uxplima.uxmlib.command.annotation.annotations.Switch;
 import com.uxplima.uxmlib.health.HealthCheck;
+import com.uxplima.uxmlib.health.HealthLines;
 import com.uxplima.uxmlib.health.HealthReport;
 import com.uxplima.uxmlib.scheduler.Scheduler;
 import com.uxplima.uxmlib.text.Text;
@@ -56,7 +57,7 @@ import com.uxplima.uxmlib.text.language.LanguageSettings;
 import com.uxplima.uxmlib.text.message.MessageKey;
 import com.uxplima.uxmlib.text.message.Messages;
 
-@FromConfig(value = BackupCommand.KEY, fallbackName = "uxmbackup", description = "Back the server up")
+@FromConfig(value = BackupCommand.KEY, fallbackName = "uxmbackup", description = "Manage the backups")
 public final class BackupCommand {
 
     public static final String KEY = "uxmbackup";
@@ -123,13 +124,13 @@ public final class BackupCommand {
         messages.send(sender.bukkit(), Keys.USAGE);
     }
 
-    @FromConfig(value = "version", fallbackName = "version", description = "Read the version this server runs")
+    @FromConfig(value = "version", fallbackName = "version", description = "Show the plugin version")
     @Permission("uxmbackup.status")
     public void version(Sender sender) {
         messages.send(sender.bukkit(), Keys.VERSION, Text.placeholder("version", version));
     }
 
-    @FromConfig(value = "reload", fallbackName = "reload", description = "Read the configuration and the content again")
+    @FromConfig(value = "reload", fallbackName = "reload", description = "Reload the config and content files")
     @Permission("uxmbackup.reload")
     public void reload(Sender sender) {
         if (isOff(sender, "reload")) {
@@ -146,7 +147,7 @@ public final class BackupCommand {
         messages.send(sender.bukkit(), Keys.RELOADED, Text.placeholder("ms", String.valueOf(millis)));
     }
 
-    @FromConfig(value = "run", fallbackName = "run", description = "Run one backup set now")
+    @FromConfig(value = "run", fallbackName = "run", description = "Run a backup set now")
     @Permission("uxmbackup.run")
     public void run(Sender sender, @Arg("set") String set) {
         if (isOff(sender, "run")) {
@@ -166,7 +167,7 @@ public final class BackupCommand {
         });
     }
 
-    @FromConfig(value = "list", fallbackName = "list", description = "The backups this server has, newest first")
+    @FromConfig(value = "list", fallbackName = "list", description = "List the backups, newest first")
     @Permission("uxmbackup.list")
     public void list(Sender sender, @Arg(value = "limit", optional = true, def = "10", min = 1, max = 100) int limit) {
         if (isOff(sender, "list")) {
@@ -191,7 +192,7 @@ public final class BackupCommand {
         });
     }
 
-    @FromConfig(value = "info", fallbackName = "info", description = "What one backup holds and how big it is")
+    @FromConfig(value = "info", fallbackName = "info", description = "Show what a backup holds and its size")
     @Permission("uxmbackup.list")
     public void info(Sender sender, @Arg("id") String id) {
         if (isOff(sender, "info")) {
@@ -223,10 +224,7 @@ public final class BackupCommand {
         });
     }
 
-    @FromConfig(
-            value = "verify",
-            fallbackName = "verify",
-            description = "Read one backup back and say whether it is whole")
+    @FromConfig(value = "verify", fallbackName = "verify", description = "Check that a backup is complete")
     @Permission("uxmbackup.verify")
     public void verify(Sender sender, @Arg("id") String id) {
         if (isOff(sender, "verify")) {
@@ -251,7 +249,7 @@ public final class BackupCommand {
     @FromConfig(
             value = "prune",
             fallbackName = "prune",
-            description = "Take the backups the retention rules no longer keep")
+            description = "Delete the backups that are past their keep time")
     @Permission("uxmbackup.prune")
     public void prune(Sender sender) {
         if (isOff(sender, "prune")) {
@@ -282,7 +280,7 @@ public final class BackupCommand {
     @FromConfig(
             value = "storages",
             fallbackName = "storages",
-            description = "Where this server writes its backups, and whether each answers")
+            description = "Show where backups are stored and whether each place answers")
     @Permission("uxmbackup.status")
     public void storages(Sender sender) {
         if (isOff(sender, "storages")) {
@@ -314,14 +312,18 @@ public final class BackupCommand {
                         sender.bukkit(),
                         Keys.STORAGES_ROW,
                         Text.placeholder("id", storage.id().value()),
-                        Text.placeholder("reach", reachable ? "reachable" : "unreachable"),
+                        Text.component(
+                                "reach",
+                                messages.render(
+                                        sender.bukkit(),
+                                        reachable ? Keys.STORAGES_REACHABLE : Keys.STORAGES_UNREACHABLE)),
                         Text.placeholder("count", String.valueOf(count)),
                         Text.placeholder("size", Formats.size(bytes)));
             }
         });
     }
 
-    @FromConfig(value = "status", fallbackName = "status", description = "What is running now and what is due next")
+    @FromConfig(value = "status", fallbackName = "status", description = "Show what is running and what comes next")
     @Permission("uxmbackup.status")
     public void status(Sender sender) {
         if (isOff(sender, "status")) {
@@ -352,7 +354,7 @@ public final class BackupCommand {
         }
     }
 
-    @FromConfig(value = "menu", fallbackName = "menu", description = "Open the window of archives")
+    @FromConfig(value = "menu", fallbackName = "menu", description = "Open the backup menu")
     @Permission("uxmbackup.menu")
     public void menu(Sender sender) {
         if (isOff(sender, "menu")) {
@@ -366,10 +368,7 @@ public final class BackupCommand {
         menu.open(player.get());
     }
 
-    @FromConfig(
-            value = "restore",
-            fallbackName = "restore",
-            description = "The three levels of putting an archive back")
+    @FromConfig(value = "restore", fallbackName = "restore", description = "Restore a backup")
     @Permission("uxmbackup.restore")
     public void restore(
             Sender sender,
@@ -404,10 +403,7 @@ public final class BackupCommand {
         });
     }
 
-    @FromConfig(
-            value = "hash",
-            fallbackName = "hash",
-            description = "Turn a passphrase into the line that goes into config.conf")
+    @FromConfig(value = "hash", fallbackName = "hash", description = "Turn a passphrase into the line for config.conf")
     @Permission("uxmbackup.restore")
     public void hash(Sender sender, @Arg(value = "passphrase", greedy = true) String passphrase) {
         if (isOff(sender, "hash")) {
@@ -569,10 +565,7 @@ public final class BackupCommand {
         return true;
     }
 
-    @FromConfig(
-            value = "doctor",
-            fallbackName = "doctor",
-            description = "Say how this plugin is, in one line per thing that can be wrong")
+    @FromConfig(value = "doctor", fallbackName = "doctor", description = "Check the plugin and list any problem")
     @Permission("uxmbackup.doctor")
     public void doctor(Sender sender) {
         if (isOff(sender, "doctor")) {
@@ -583,6 +576,7 @@ public final class BackupCommand {
     }
 
     private void say(Sender sender, HealthReport report) {
+        HealthLines lines = new HealthLines(messages, Keys.DOCTOR_CHECKS);
         for (HealthReport.Entry entry : report.entries()) {
             messages.send(
                     sender.bukkit(),
@@ -591,16 +585,13 @@ public final class BackupCommand {
                         case WARN -> Keys.DOCTOR_WARN;
                         case FAIL -> Keys.DOCTOR_FAIL;
                     },
-                    Text.placeholder("check", entry.name()),
-                    Text.placeholder("said", entry.result().message()));
+                    Text.component("check", lines.name(sender.bukkit(), entry)),
+                    Text.component("said", lines.said(sender.bukkit(), entry)));
         }
         messages.send(sender.bukkit(), report.hasFailure() ? Keys.DOCTOR_UNWELL : Keys.DOCTOR_WELL);
     }
 
-    @FromConfig(
-            value = "lang",
-            fallbackName = "lang",
-            description = "Say what language this player reads, and what else this server has")
+    @FromConfig(value = "lang", fallbackName = "lang", description = "Show your language and the ones you can pick")
     @Permission("uxmbackup.language")
     @PlayerOnly
     public void language(Sender sender) {
@@ -612,10 +603,7 @@ public final class BackupCommand {
         messages.send(player, Keys.LANGUAGE_CHOICES, Text.component("languages", availableLanguages(player)));
     }
 
-    @FromConfig(
-            value = "lang-set",
-            fallbackName = "lang set",
-            description = "Read this plugin in one language, whatever the client is set to")
+    @FromConfig(value = "lang-set", fallbackName = "lang set", description = "Choose the language you read")
     @Permission("uxmbackup.language")
     @PlayerOnly
     public void setLanguage(Sender sender, @Arg("language") @SuggestUsing(LanguageSuggestions.KEY) String language) {
@@ -641,10 +629,7 @@ public final class BackupCommand {
         messages.send(player, Keys.LANGUAGE_CHANGED, Text.placeholder("language", LanguageNames.of(locale)));
     }
 
-    @FromConfig(
-            value = "lang-reset",
-            fallbackName = "lang reset",
-            description = "Follow the client again, as a player who never chose anything does")
+    @FromConfig(value = "lang-reset", fallbackName = "lang reset", description = "Go back to your game's language")
     @Permission("uxmbackup.language")
     @PlayerOnly
     public void resetLanguage(Sender sender) {
@@ -659,7 +644,7 @@ public final class BackupCommand {
     @FromConfig(
             value = "lang-set-player",
             fallbackName = "lang set-player",
-            description = "Set the language another player reads")
+            description = "Set another player's language")
     @Permission("uxmbackup.player-language")
     public void setLanguageOf(
             Sender sender,
@@ -671,7 +656,7 @@ public final class BackupCommand {
     @FromConfig(
             value = "lang-reset-player",
             fallbackName = "lang reset-player",
-            description = "Clear the language another player chose")
+            description = "Clear another player's language choice")
     @Permission("uxmbackup.player-language")
     public void resetLanguageOf(Sender sender, @Arg("player") @SuggestUsing(PlayerNames.KEY) String name) {
         anotherPlayer().reset(sender.bukkit(), name);
