@@ -221,6 +221,7 @@ public enum Keys implements MessageKey {
     DOCTOR_CHECK_CONTENT("admin.doctor.check.content", "content"),
     DOCTOR_CHECK_WINDOWS("admin.doctor.check.windows", "menus"),
     DOCTOR_CHECK_PLACEHOLDERS("admin.doctor.check.placeholders", "placeholders"),
+    DOCTOR_STORAGE_ANSWERED("admin.doctor.storage.answered", "the database answered: <where>"),
     DOCTOR_STORAGE_SILENT("admin.doctor.storage.silent", "the storage did not answer, so no backup history is kept"),
     DOCTOR_CONTENT_NONE("admin.doctor.content.none", "no storage was read, so a backup has nowhere to go"),
     DOCTOR_CONTENT_READ("admin.doctor.content.read", "<count> read"),
