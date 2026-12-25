@@ -19,7 +19,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import com.uxplima.backup.adapter.inbound.command.BackupCommand;
-import com.uxplima.backup.adapter.inbound.command.CommandLines;
 import com.uxplima.backup.adapter.inbound.command.LanguageSuggestions;
 import com.uxplima.backup.adapter.inbound.gui.ArchivesMenu;
 import com.uxplima.backup.adapter.inbound.gui.Windows;
@@ -60,6 +59,7 @@ import com.uxplima.backup.domain.ArchiveInfo;
 import com.uxplima.uxmlib.bedrock.BedrockDetector;
 import com.uxplima.uxmlib.bedrock.BedrockScreen;
 import com.uxplima.uxmlib.command.annotation.AnnotatedCommands;
+import com.uxplima.uxmlib.command.annotation.CommandMessages;
 import com.uxplima.uxmlib.command.annotation.ConfiguredCommands;
 import com.uxplima.uxmlib.command.annotation.ParamResolvers;
 import com.uxplima.uxmlib.command.annotation.annotations.FromConfig;
@@ -357,7 +357,7 @@ final class PluginModule {
         Path file = plugin.getDataFolder().toPath().resolve("commands.conf");
         ConfiguredCommands commands = ConfiguredCommands.load(file);
         ParamResolvers resolvers = ParamResolvers.withDefaults()
-                .messages(new CommandLines(messages))
+                .messages(CommandMessages.fromCatalogue(messages))
                 .locales(Objects.requireNonNull(resolver, "resolver"))
                 .replacer(FromConfig.class, commands.replacer())
                 .suggestions(LanguageSuggestions.KEY, new LanguageSuggestions(languageChoices));
